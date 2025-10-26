@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>இரத்த பரிசோதனை AI பகுப்பாய்வு | Blood Report Analyzer</title>
+
+    <!-- CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --light-blue: #dbeafe;
+            --dark-blue: #1e40af;
+            --accent-green: #10b981;
+            --light-green: #d1fae5;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-white: #ffffff;
+            --bg-gray: #f9fafb;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+            backdrop-filter: blur(10px);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .upload-zone {
+            border: 2px dashed #2563eb;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .upload-zone.dragover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.02);
+        }
+        .result-card { animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+        .chat-popup {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            z-index: 1001;
+            transform: scale(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease;
+        }
+        .chat-popup.active { transform: scale(1); }
+        .floating-animation { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover { color: #2563eb; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .health-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .health-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ----------  NAVIGATION  ---------- -->
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-heartbeat text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Nalam AI | நலம் AI </h1>
+                        <p class="text-xs text-gray-500">இரத்த பரிசோதனை <br> பகுப்பாய்வு</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-blue-600 font-medium">முகப்பு</a>
+                    <a href="#analyzer" class="nav-link text-gray-700 hover:text-blue-600 font-medium">பகுப்பாய்வு</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-blue-600 font-medium">பற்றி</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-blue-600 font-medium">தொடர்பு</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ----------  HERO  ---------- -->
+    <section id="home" class="pt-20 pb-16 hero-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <div class="floating-animation inline-block mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-r from-blue-600 to-green-500 rounded-full flex items-center justify-center mx-auto">
+                        <i class="fas fa-microscope text-white text-3xl"></i>
+                    </div>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                    <span class="gradient-text">இரத்த பரிசோதனை</span><br/>
+                    <span class="text-white">AI பகுப்பாய்வு</span>
+                </h1>
+                <p class="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
+                    உங்கள் இரத்த பரிசோதனை அறிக்கையை AI மூலம் பகுப்பாய்வு செய்து தமிழ் மருத்துவ ஆலோசனை பெறுங்கள்
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="scrollToAnalyzer()" class="bg-white text-blue-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-blue-50 transition-all duration-300 shadow-lg">
+                        <i class="fas fa-upload mr-2"></i>அறிக்கை பதிவேற்றவும்
+                    </button>
+                    <button onclick="openChat()" class="bg-green-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-green-600 transition-all duration-300 shadow-lg">
+                        <i class="fas fa-comments mr-2"></i>AI உடன் உரையாட
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------  ANALYSER  ---------- -->
+    <section id="analyzer" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">இரத்த பரிசோதனை பகுப்பாய்வு</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">உங்கள் இரத்த பரிசோதனை அறிக்கையை பதிவேற்றி AI பகுப்பாய்வு பெறுங்கள்</p>
+            </div>
+
+            <!-- File Upload Zone -->
+            <div class="max-w-2xl mx-auto mb-12">
+                <div class="glass-card rounded-2xl p-8">
+                    <div id="uploadZone" class="upload-zone rounded-xl p-12 text-center cursor-pointer">
+                        <div class="mb-6">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-cloud-upload-alt text-blue-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">அறிக்கை பதிவேற்றவும்</h3>
+                            <p class="text-gray-600 mb-4">PNG, JPG, JPEG, PDF வடிவங்களை ஆதரிக்கிறது</p>
+                        </div>
+                        <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf" class="hidden"/>
+                        <button onclick="document.getElementById('fileInput').click()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-file-upload mr-2"></i>கோப்பு தேர்வு செய்யவும்
+                        </button>
+                    </div>
+                    <div id="fileInfo" class="mt-4 text-center hidden">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                            <span id="fileName" class="text-green-800 font-medium"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loadingOverlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+              <div class="bg-white rounded-2xl p-6 flex items-center space-x-4 shadow-xl">
+                <svg class="animate-spin h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="text-gray-700 font-medium">பகுப்பாய்வு நடைபெறுகிறது…</span>
+              </div>
+            </div>
+            <!-- Results Section (hidden until file dropped) -->
+            <div id="resultsSection" class="hidden">
+                <div class="grid md:grid-cols-2 gap-8 mb-12">
+                    <div class="health-card rounded-2xl p-6">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4"><i class="fas fa-heartbeat text-red-600 text-xl"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">ஆரோக்கிய பகுப்பாய்வு</h3>
+                        </div>
+                        <div id="healthFindings" class="space-y-4">
+                            <p class="text-sm text-gray-600">பகுப்பாய்வு முடிவுகள் இங்கு தோன்றும் …</p>
+                        </div>
+                    </div>
+                    <div class="health-card rounded-2xl p-6">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4"><i class="fas fa-chart-line text-blue-600 text-xl"></i></div>
+                            <h3 class="text-xl font-semibold text-gray-900">பரிசோதனை முடிவுகள்</h3>
+                        </div>
+                        <div id="parameterValues" class="space-y-4">
+                            <p class="text-sm text-gray-600">அளவுகள் இங்கு தோன்றும் …</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="health-card rounded-2xl p-8 mb-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4"><i class="fas fa-apple-alt text-green-600 text-xl"></i></div>
+                        <h3 class="text-2xl font-semibold text-gray-900">தினசரி உணவு பரிந்துரைகள்</h3>
+                    </div>
+                    <div id="dietRecommendations" class="overflow-x-auto">
+                        <table class="min-w-full text-sm text-gray-700">
+                            <thead class="bg-gray-100"><tr>
+                                <th class="px-4 py-2 text-left">உணவு</th><th class="px-4 py-2 text-left">அளவு</th><th class="px-4 py-2 text-left">நேரம்</th>
+                            </tr></thead>
+                            <tbody class="bg-white">
+                                <tr class="border-b"><td class="px-4 py-2">பழம்</td><td class="px-4 py-2">1 கப்</td><td class="px-4 py-2">காலை 10 மணி</td></tr>
+                                <tr class="border-b"><td class="px-4 py-2">காய்கறி சாலட்</td><td class="px-4 py-2">1 ப்ளேட்</td><td class="px-4 py-2">மதியம் 1 மணி</td></tr>
+                                <tr><td class="px-4 py-2">பச்சை தேனீர்</td><td class="px-4 py-2">1 கப்</td><td class="px-4 py-2">மாலை 4 மணி</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="health-card rounded-2xl p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4"><i class="fas fa-lightbulb text-purple-600 text-xl"></i></div>
+                        <h3 class="text-2xl font-semibold text-gray-900">கூடுதல் ஆலோசனைகள்</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 rounded-lg p-4"><h4 class="font-semibold text-blue-900 mb-2"><i class="fas fa-tint mr-2"></i>தண்ணீர்</h4><p class="text-blue-800">தினமும் குறைந்தது 3 லிட்டர் தண்ணீர் குடிக்கவும்</p></div>
+                        <div class="bg-green-50 rounded-lg p-4"><h4 class="font-semibold text-green-900 mb-2"><i class="fas fa-running mr-2"></i>உடற்பயிற்சி</h4><p class="text-green-800">தினமும் 30 நிமிடம் நடைப்பயிற்சி செய்யவும்</p></div>
+                        <div class="bg-purple-50 rounded-lg p-4"><h4 class="font-semibold text-purple-900 mb-2"><i class="fas fa-bed mr-2"></i>தூக்கம்</h4><p class="text-purple-800">தினமும் 7-8 மணி நேரம் நல்ல தூக்கம் பெறவும்</p></div>
+                        <div class="bg-red-50 rounded-lg p-4"><h4 class="font-semibold text-red-900 mb-2"><i class="fas fa-times-circle mr-2"></i>தவிர்க்கவும்</h4><p class="text-red-800">அதிக எண்ணெய், ஜங்க் உணவுகள் தவிர்க்கவும்</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------  ABOUT  ---------- -->
+    <section id="about" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">எங்களை பற்றி</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">மேம்பட்ட AI தொழில்நுட்பத்தைப் பயன்படுத்தி உங்கள் ஆரோக்கியத்தை மேம்படுத்துங்கள்</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-robot text-blue-600 text-2xl"></i></div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">AI பகுப்பாய்வு</h3><p class="text-gray-600">மேம்பட்ட செயற்கை நுண்ணறிவு உங்கள் இரத்த பரிசோதனை அறிக்கையை பகுப்பாய்வு செய்கிறது</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-language text-green-600 text-2xl"></i></div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">தமிழ் ஆலோசனை</h3><p class="text-gray-600">தமிழ் மொழியில் மருத்துவ ஆலோசனைகள் மற்றும் உணவு பரிந்துரைகள்</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-shield-alt text-purple-600 text-2xl"></i></div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">பாதுகாப்பானது</h3><p class="text-gray-600">உங்கள் தரவுகள் பாதுகாப்பாக பராமரிக்கப்படுகின்றன. மருத்துவ ரகசியம் பாதுகாக்கப்படுகிறது</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------  CHAT WIDGET  ---------- -->
+    <div class="chat-widget">
+        <button onclick="toggleChat()" class="w-16 h-16 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-all duration-300 pulse-animation">
+            <i class="fas fa-comments text-2xl"></i>
+        </button>
+    </div>
+
+    <div id="chatPopup" class="chat-popup">
+        <div class="glass-card rounded-2xl h-full flex flex-col">
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mr-3"><i class="fas fa-robot text-white"></i></div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">AI உதவியாளர்</h3>
+                        <p class="text-xs text-gray-500">ஆன்லைனில்</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto">
+                <div class="flex items-start mb-4">
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center mr-3 flex-shrink-0"><i class="fas fa-robot text-white text-sm"></i></div>
+                    <div class="bg-gray-100 rounded-lg p-3"><p class="text-gray-800">👋 வரவேற்கிறோம்! உங்கள் இரத்த பரிசோதனை பற்றி ஏதேனும் கேள்விகள் உள்ளதா?</p></div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="உங்கள் கேள்வியை தட்டச்சு செய்யவும்..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                    <button onclick="sendMessage()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ----------  FOOTER  ---------- -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-600 to-green-500 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-heartbeat text-white text-xl"></i></div>
+                    <div>
+                        <h3 class="text-xl font-bold">Nalam AI | நலம் AI</h3>
+                        <p class="text-sm text-gray-300">இரத்த பரிசோதனை AI பகுப்பாய்வு</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 mb-4"> இது ஒரு முன்னோட்டம் மட்டுமே — மருத்துவ ஆலோசனைக்கு மருத்துவரை அணுகவும்.</p>
+                <p class="text-gray-500 text-sm">© 2025 Nalam AI | நலம் AI . அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ----------  INLINE  JS  ---------- -->
+    <script>
+    /* --------- smooth scroll --------- */
+    function scrollToAnalyzer() {
+        document.getElementById('analyzer').scrollIntoView({behavior:'smooth'});
+    }
+
+    /* --------- chat widget ----------- */
+    function toggleChat() {
+        document.getElementById('chatPopup').classList.toggle('active');
+    }
+    async function sendMessage() {
+        const input = document.getElementById('chatInput'),
+          msg   = input.value.trim();
+    if(!msg) return;
+
+    const box = document.getElementById('chatMessages');
+    box.insertAdjacentHTML('beforeend', `
+        <div class="flex items-start justify-end mb-4">
+            <div class="bg-blue-600 text-white rounded-lg p-3 max-w-[75%]">${msg}</div>
+        </div>`);
+    input.value='';
+    box.scrollTop = box.scrollHeight;
+
+    // call back-end
+    const res = await fetch('/api/chat', {
+        method : 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body   : JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+
+    box.insertAdjacentHTML('beforeend', `
+        <div class="flex items-start mb-4">
+            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                <i class="fas fa-robot text-white text-sm"></i>
+            </div>
+            <div class="bg-gray-100 rounded-lg p-3 max-w-[75%]">${data.reply}</div>
+        </div>`);
+    box.scrollTop = box.scrollHeight;
+    }
+
+    /* --------- file upload + back-end call + spinner -------- */
+    const fileInput = document.getElementById('fileInput'),
+          uploadZone= document.getElementById('uploadZone'),
+          fileInfo  = document.getElementById('fileInfo'),
+          fileName  = document.getElementById('fileName');
+
+    ['dragenter','dragover','dragleave','drop'].forEach(evt=>{
+        uploadZone.addEventListener(evt, e=>e.preventDefault());
+    });
+    ['dragenter','dragover'].forEach(evt=>{
+        uploadZone.addEventListener(evt,()=>uploadZone.classList.add('dragover'));
+    });
+    ['dragleave','drop'].forEach(evt=>{
+        uploadZone.addEventListener(evt,()=>uploadZone.classList.remove('dragover'));
+    });
+    uploadZone.addEventListener('drop',e=>{
+        const files = e.dataTransfer.files;
+        if(files.length) handleFile(files[0]);
+    });
+    fileInput.addEventListener('change',()=>handleFile(fileInput.files[0]));
+
+    async function handleFile(f){
+        if(!f) return;
+
+        /* ---- show spinner ---- */
+        document.getElementById('loadingOverlay').classList.remove('hidden');
+
+        fileName.textContent = f.name;
+        fileInfo.classList.remove('hidden');
+
+        const fd = new FormData();
+        fd.append('file', f);
+
+        try{
+            const res = await fetch('/api/analyse', {method:'POST', body:fd});
+            const data = await res.json();
+            if(data.error){ alert(data.error); return; }
+
+            /* fill findings */
+            const hf = document.getElementById('healthFindings');
+            hf.innerHTML = '';
+            data.findings.forEach((fi,idx)=>
+                hf.insertAdjacentHTML('beforeend',
+                  `<div class="border-l-4 border-red-500 bg-red-50 p-3 rounded">
+                     <p class="text-sm text-red-800">${fi}</p>
+                     <p class="text-xs text-red-600 mt-1">${data.advice[idx]}</p>
+                   </div>`)
+            );
+
+            /* fill numeric table */
+            const pv = document.getElementById('parameterValues');
+            pv.innerHTML = '';
+            Object.entries(data.values).forEach(([k,v])=>
+                pv.insertAdjacentHTML('beforeend',
+                  `<div class="flex justify-between py-1 text-sm">
+                     <span class="text-gray-600">${k}</span>
+                     <span class="font-medium">${v}</span>
+                   </div>`)
+            );
+
+            document.getElementById('resultsSection').classList.remove('hidden');
+        }catch(e){
+            alert('Upload failed: ' + e);
+        }finally{
+            /* ---- hide spinner ---- */
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+    }
+    </script>
+</body>
+</html>
